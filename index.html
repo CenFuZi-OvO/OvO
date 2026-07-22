@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="XCPC 分块专题课件：序列分块、根号平衡、根号分治、数论分块与莫队算法。">
+  <title>分块｜XCPC 专题课件</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      chtml: { scale: 0.96 }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --ink: #182334;
+      --ink-2: #34445a;
+      --muted: #728096;
+      --paper: #f7f8fb;
+      --surface: #fff;
+      --line: #dfe4ed;
+      --accent: #5268d8;
+      --accent-2: #7656c9;
+      --accent-soft: #eef0ff;
+      --cyan: #168aa1;
+      --cyan-soft: #e6f6f8;
+      --amber: #a65e18;
+      --amber-soft: #fff3e6;
+      --code: #162033;
+      --nav-w: 260px;
+      --shadow: 0 18px 55px rgba(32, 47, 77, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.88;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-underline-offset: 4px; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(82, 104, 216, .32); outline-offset: 3px; }
+
+    .progress { position: fixed; z-index: 100; inset: 0 0 auto; height: 3px; }
+    .progress i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--accent), var(--accent-2)); }
+    .topbar {
+      position: sticky; z-index: 90; top: 0; height: 64px;
+      display: flex; align-items: center; gap: 12px; padding: 0 22px;
+      border-bottom: 1px solid rgba(223, 228, 237, .92);
+      background: rgba(247, 248, 251, .92); backdrop-filter: blur(14px);
+    }
+    .brand { margin-right: auto; display: flex; align-items: baseline; gap: 10px; font-weight: 850; letter-spacing: -.02em; }
+    .brand small { color: var(--muted); font: 650 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
+    .toolbar { display: flex; gap: 8px; }
+    .tool-btn {
+      min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px;
+      color: var(--ink-2); background: var(--surface); font-weight: 700; font-size: 13px;
+    }
+    .tool-btn:hover { border-color: #bac3d2; }
+    .menu-btn { display: none; }
+
+    .layout { max-width: 1420px; margin: 0 auto; display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); }
+    .sidebar {
+      position: sticky; top: 64px; height: calc(100vh - 64px); overflow: auto;
+      padding: 32px 20px 42px; border-right: 1px solid var(--line);
+    }
+    .side-label { margin: 0 10px 13px; color: var(--muted); font: 750 10px/1 ui-monospace, monospace; letter-spacing: .16em; }
+    .toc { display: grid; gap: 3px; }
+    .toc a {
+      display: grid; grid-template-columns: 25px 1fr; gap: 7px; align-items: center;
+      padding: 8px 10px; border-radius: 9px; color: var(--muted); text-decoration: none; font-size: 13px; line-height: 1.35;
+    }
+    .toc a span:first-child { color: #a0aabb; font: 700 10px/1 ui-monospace, monospace; }
+    .toc a:hover { color: var(--ink); background: var(--surface); }
+    .toc a.active { color: var(--ink); background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+    .toc .divider { height: 1px; margin: 10px 8px; background: var(--line); }
+    .side-note { margin: 23px 8px 0; color: var(--muted); font-size: 12px; }
+    .side-note kbd { padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: #fff; }
+
+    main { min-width: 0; max-width: 1040px; width: 100%; margin: 0 auto; padding: 38px clamp(24px, 5vw, 68px) 100px; }
+    .hero {
+      position: relative; overflow: hidden; min-height: 470px; display: grid; align-content: center;
+      padding: clamp(34px, 6vw, 68px); border: 1px solid var(--line); border-radius: 24px;
+      background: var(--surface); box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "B"; position: absolute; right: clamp(20px, 6vw, 68px); bottom: -65px;
+      color: rgba(82, 104, 216, .075); font: 900 clamp(210px, 32vw, 390px)/1 ui-monospace, monospace;
+      letter-spacing: -.12em; pointer-events: none;
+    }
+    .eyebrow { margin: 0 0 16px; color: var(--accent); font: 750 11px/1 ui-monospace, monospace; letter-spacing: .16em; }
+    h1, h2, h3 { text-wrap: balance; }
+    h1 { position: relative; z-index: 1; margin: 0; font: 850 clamp(64px, 11vw, 124px)/.95 "STKaiti", "KaiTi", "FangSong", serif; letter-spacing: -.08em; }
+    .hero-lead { position: relative; z-index: 1; max-width: 700px; margin: 28px 0 0; color: var(--ink-2); font-size: clamp(17px, 2vw, 20px); }
+    .complexity-ruler {
+      position: relative; z-index: 1; max-width: 720px; margin-top: 34px;
+      display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--accent);
+    }
+    .complexity-ruler span { position: relative; padding: 11px 8px 0 0; color: var(--muted); font: 650 12px/1.35 ui-monospace, monospace; }
+    .complexity-ruler span::before { content: ""; position: absolute; left: 0; top: -7px; width: 2px; height: 12px; background: var(--accent); }
+
+    .section { padding-top: 100px; scroll-margin-top: 74px; }
+    .section-head { display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start; margin-bottom: 32px; }
+    .section-no { padding-top: 10px; border-top: 3px solid var(--accent); color: var(--accent); font: 800 12px/1 ui-monospace, monospace; letter-spacing: .08em; }
+    h2 { margin: 0 0 12px; font-size: clamp(33px, 5vw, 52px); line-height: 1.12; letter-spacing: -.05em; }
+    .section-intro { max-width: 800px; margin: 0; color: var(--muted); font-size: 16px; }
+    h3 { margin: 48px 0 15px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: clamp(23px, 3vw, 29px); line-height: 1.35; letter-spacing: -.03em; }
+    h4 { margin: 28px 0 10px; font-size: 18px; }
+    p { margin: 12px 0; }
+    strong { font-weight: 820; }
+    .lead { color: var(--ink-2); font-size: 17px; }
+    .muted { color: var(--muted); }
+
+    .formula {
+      overflow-x: auto; margin: 19px 0; padding: 16px 18px;
+      border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0;
+      background: var(--accent-soft); font: 18px/1.55 "Times New Roman", "STIX Two Math", serif;
+    }
+    .formula.cyan { border-color: var(--cyan); background: var(--cyan-soft); }
+    .formula.amber { border-color: var(--amber); background: var(--amber-soft); }
+    .callout { margin: 21px 0; padding: 17px 19px; border-left: 4px solid var(--cyan); background: var(--cyan-soft); }
+    .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .callout-title { margin-bottom: 5px; font-weight: 850; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    ul.clean, ol.clean { padding-left: 1.4em; }
+    ul.clean li, ol.clean li { margin: 8px 0; padding-left: .18em; }
+    ul.clean li::marker { color: var(--accent); }
+    .steps { counter-reset: step; display: grid; gap: 14px; margin: 22px 0; }
+    .step { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; gap: 13px; align-items: start; }
+    .step::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #fff; background: var(--accent); font: 800 12px/1 ui-monospace, monospace; }
+    .step > div { padding-top: 1px; }
+
+    .table-wrap { overflow-x: auto; margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 710px; font-size: 14px; }
+    th, td { padding: 13px 15px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); background: #f2f4f8; font: 750 11px/1.4 ui-monospace, monospace; letter-spacing: .05em; }
+    tr:last-child td { border-bottom: 0; }
+
+    details.toggle { margin: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.56); }
+    details.toggle > summary { list-style: none; position: relative; min-height: 54px; display: flex; align-items: center; gap: 11px; padding: 13px 48px 13px 4px; cursor: pointer; font-weight: 780; }
+    details.toggle > summary::-webkit-details-marker { display: none; }
+    details.toggle > summary::after { content: "+"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--accent); font: 800 21px/1 ui-monospace, monospace; transition: transform .18s ease; }
+    details.toggle[open] > summary::after { transform: translateY(-50%) rotate(45deg); }
+    .toggle-body { padding: 4px 4px 20px; color: var(--ink-2); }
+    .toggle-body > :first-child { margin-top: 0; }
+    .toggle-body > :last-child { margin-bottom: 0; }
+    .toggle-kicker { flex: none; color: var(--accent); font: 750 10px/1 ui-monospace, monospace; letter-spacing: .11em; }
+    .problem { margin: 24px 0; padding: 21px 0 3px; border-top: 2px solid var(--ink); }
+    .problem h4 { margin: 0 0 8px; font-size: 20px; }
+    .problem h4 a { text-decoration-color: rgba(82,104,216,.4); }
+    .problem-meta { color: var(--muted); font: 650 11px/1.5 ui-monospace, monospace; }
+    .exercise-list { border-top: 1px solid var(--line); }
+    .exercise { padding: 28px 0 30px; border-bottom: 1px solid var(--line); }
+    .exercise-head { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; align-items: baseline; margin-bottom: 10px; }
+    .exercise-no { color: var(--muted); font: 700 11px/1 ui-monospace, monospace; letter-spacing: .08em; }
+    .exercise h3 { margin: 0; font-size: 21px; line-height: 1.35; }
+    .exercise h3 a { text-decoration-color: rgba(82,104,216,.4); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    .exercise h3 a:hover { color: var(--accent); }
+    .exercise-statement { max-width: 800px; margin: 0 0 0 52px; color: var(--ink-2); }
+    details.solution-toggle { margin: 15px 0 0 52px; border-bottom: 0; }
+    details.solution-toggle > summary { min-height: 46px; color: var(--accent); font: 750 11px/1 ui-monospace, monospace; letter-spacing: .11em; }
+    details.solution-toggle > summary::after { font-size: 16px; }
+    details.solution-toggle .toggle-body { max-width: 800px; padding-bottom: 8px; color: var(--ink-2); }
+
+    .codebox { position: relative; margin: 19px 0; overflow: hidden; border-radius: 12px; background: var(--code); box-shadow: 0 10px 28px rgba(22,32,51,.13); }
+    .codehead { height: 41px; display: flex; align-items: center; gap: 6px; padding: 0 13px; color: #91a0b8; border-bottom: 1px solid rgba(255,255,255,.08); font: 650 11px/1 ui-monospace, monospace; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ef766e; }
+    .dot:nth-child(2) { background: #e7b950; }
+    .dot:nth-child(3) { margin-right: 6px; background: #4fc48c; }
+    .copy { margin-left: auto; padding: 5px 8px; border: 0; border-radius: 6px; color: #cad3e1; background: rgba(255,255,255,.08); font: inherit; }
+    .copy:hover { background: rgba(255,255,255,.15); }
+    pre { margin: 0; padding: 17px 19px 21px; overflow: auto; color: #dce4ef; font: 13px/1.68 Menlo, Monaco, Consolas, monospace; tab-size: 2; }
+    code { font-family: inherit; }
+
+    .choice-line { margin: 26px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .choice-line div { padding: 16px; background: var(--surface); }
+    .choice-line b { display: block; color: var(--accent); font: 750 11px/1.3 ui-monospace, monospace; }
+    .choice-line span { display: block; margin-top: 7px; color: var(--ink-2); font-size: 14px; }
+    .empty-state { margin-top: 20px; padding: 34px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); }
+    footer { margin-top: 76px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 20px; }
+
+    .dark {
+      --ink: #e8ecf4; --ink-2: #c8d0df; --muted: #929db0; --paper: #111725; --surface: #182133;
+      --line: #303a4e; --accent-soft: #232b50; --cyan-soft: #17373f; --amber-soft: #412d1d; --code: #0b101b;
+      --shadow: 0 18px 55px rgba(0,0,0,.25);
+    }
+    .dark .topbar { background: rgba(17,23,37,.92); }
+    .dark th { background: #202a3d; }
+    .dark details.toggle { background: rgba(24,33,51,.52); }
+    .dark .side-note kbd { background: #202a3d; }
+
+    @media (max-width: 980px) {
+      .layout { display: block; }
+      .sidebar { position: fixed; z-index: 95; inset: 64px auto 0 0; width: min(82vw, 300px); height: auto; transform: translateX(-102%); transition: transform .2s ease; background: var(--paper); box-shadow: 18px 0 45px rgba(20,31,50,.15); }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: inline-flex; }
+      main { padding-top: 26px; }
+    }
+    @media (max-width: 680px) {
+      .topbar { padding: 0 11px; }
+      .brand small, .hide-mobile { display: none; }
+      .tool-btn { padding-inline: 8px; }
+      main { padding-inline: 14px; }
+      .hero { min-height: 430px; padding: 30px 22px; border-radius: 18px; }
+      .complexity-ruler { grid-template-columns: 1fr; gap: 8px; border-top: 0; border-left: 2px solid var(--accent); }
+      .complexity-ruler span { padding: 0 0 0 12px; }
+      .complexity-ruler span::before { left: -7px; top: 7px; width: 12px; height: 2px; }
+      .section { padding-top: 78px; }
+      .section-head { grid-template-columns: 1fr; gap: 11px; }
+      .section-no { width: 82px; }
+      .choice-line { grid-template-columns: 1fr; }
+      .exercise-head { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
+      .exercise-statement, details.solution-toggle { margin-left: 38px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+    @media print {
+      .topbar, .sidebar, .progress, .copy { display: none !important; }
+      body { background: #fff; color: #111; }
+      .layout { display: block; max-width: none; }
+      main { max-width: none; padding: 0; }
+      .hero { min-height: 0; box-shadow: none; }
+      .section { padding-top: 42px; }
+      details.toggle > .toggle-body { display: block !important; }
+      details.toggle > summary::after { display: none; }
+      .codebox, .problem { break-inside: avoid; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress"><i id="progressBar"></i></div>
+  <header class="topbar">
+    <button class="tool-btn menu-btn" id="menuBtn" aria-label="打开目录">目录</button>
+    <div class="brand">分块 <small>XCPC · SQRT DECOMPOSITION</small></div>
+    <div class="toolbar">
+      <button class="tool-btn hide-mobile" id="toggleAll">展开全部</button>
+      <button class="tool-btn" id="themeBtn">深色</button>
+      <button class="tool-btn" onclick="window.print()">打印</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">LECTURE MAP</p>
+      <nav class="toc" id="toc">
+        <a href="#start"><span>00</span><span>复杂度的平衡</span></a>
+        <a href="#sequence"><span>01</span><span>序列分块</span></a>
+        <a href="#balance"><span>02</span><span>根号平衡</span></a>
+        <a href="#query-block"><span>03</span><span>按询问分块</span></a>
+        <a href="#tree-block"><span>04</span><span>树上分块</span></a>
+        <div class="divider"></div>
+        <a href="#sqrt-divide"><span>05</span><span>根号分治</span></a>
+        <a href="#frequency"><span>06</span><span>总和受限的种类</span></a>
+        <a href="#degree"><span>07</span><span>图上大小点</span></a>
+        <a href="#monotone"><span>08</span><span>单调函数求值</span></a>
+        <div class="divider"></div>
+        <a href="#number-block"><span>09</span><span>数论分块</span></a>
+        <a href="#mo"><span>10</span><span>莫队算法</span></a>
+        <a href="#rollback-mo"><span>11</span><span>回滚莫队</span></a>
+        <a href="#modify-mo"><span>12</span><span>带修与多维莫队</span></a>
+        <a href="#secondary-mo"><span>13</span><span>二次离线莫队 *</span></a>
+        <div class="divider"></div>
+        <a href="#practice"><span>14</span><span>练习题</span></a>
+      </nav>
+      <p class="side-note">用 <kbd>J</kbd> / <kbd>K</kbd> 跳到下一节或上一节；题解与较长推导默认折叠。</p>
+    </aside>
+
+    <main>
+      <section class="hero" id="start">
+        <p class="eyebrow">ALGORITHMIC TOOLKIT · 2026</p>
+        <h1>分块</h1>
+        <p class="hero-lead">分块不是“固定取 \(\sqrt n\)”的模板，而是在两类工作之间选择参数 \(B\)：一类随块长变贵，另一类随块数变贵。先把两部分复杂度写出来，再决定块长。</p>
+        <div class="complexity-ruler" aria-label="复杂度平衡刻度">
+          <span>块长：\(B\)</span>
+          <span>块数：\(\lceil n/B\rceil\)</span>
+          <span>平衡点：\(B\approx\sqrt n\)</span>
+        </div>
+      </section>
+
+      <section class="section" id="sequence">
+        <div class="section-head">
+          <div class="section-no">01 / ARRAY</div>
+          <div><h2>序列分块</h2><p class="section-intro">把序列切成连续块。整块保存摘要和懒标记，区间两端的不完整块直接暴力。它牺牲了一些渐进复杂度，换来转移自由、常数清楚和实现可靠。</p></div>
+        </div>
+
+        <h3>先从复杂度公式出发</h3>
+        <p>设块长为 \(B\)，块数约为 \(n/B\)。一次区间操作通常会碰到两个散块和若干整块。如果散块逐点处理、整块 \(O(1)\) 处理，那么：</p>
+        <div class="formula">\[
+          T(B)=O\!\left(xB+y\frac{n}{B}\right).
+        \]</div>
+        <p>其中 \(x\) 表示散块工作被执行多少轮，\(y\) 表示整块工作被执行多少轮。由 AM-GM 或求导，连续意义下最优点为</p>
+        <div class="formula cyan">\[
+          B=\sqrt{\frac{yn}{x}},\qquad
+          T(B)=O\!\left(\sqrt{xyn}\right).
+        \]</div>
+        <div class="callout warn"><div class="callout-title">不要先写 `B = sqrt(n)`，再分析复杂度</div><p>排序重构、二分、修改与询问数量不对称时，\(x,y\) 里会带 \(\log n\)、值域二分次数或操作比例，最优块长未必是 \(\sqrt n\)。竞赛里可以在理论值附近微调常数，但公式必须先写对。</p></div>
+
+        <h3>引入：区间加与区间求和</h3>
+        <p>每块维护原数组 `a`、块和 `sum` 与整块加标记 `tag`。完整覆盖一块时只改 `tag` 和 `sum`；散块先把标记下放，再逐点修改并重算摘要。</p>
+        <div class="steps">
+          <div class="step"><div><strong>整块修改。</strong>块长为 \(len\)，执行 `tag += v`，`sum += len * v`，是 \(O(1)\)。</div></div>
+          <div class="step"><div><strong>散块修改。</strong>最多两个块，各自下放标记并逐点加，总代价 \(O(B)\)。</div></div>
+          <div class="step"><div><strong>区间查询。</strong>整块直接取 `sum`，两端逐点取 `a[i] + tag[bel[i]]`，代价 \(O(B+n/B)\)。</div></div>
+        </div>
+        <div class="formula">\[
+          T(B)=O\!\left(B+\frac nB\right),qquad B=\Theta(\sqrt n),qquad T=O(\sqrt n).
+        \]</div>
+        <details class="toggle" open>
+          <summary><span class="toggle-kicker">C++</span>区间加、区间和的核心实现</summary>
+          <div class="toggle-body">
+            <div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>range-add-sum.cpp<button class="copy">复制</button></div><pre><code>int B, bel[N], L[N], R[N];
+long long a[N], sum[N], tag[N];
+
+void push(int b) {
+  if (tag[b] == 0) return;
+  for (int i = L[b]; i &lt;= R[b]; ++i) a[i] += tag[b];
+  tag[b] = 0;
+}
+
+void range_add(int l, int r, long long v) {
+  int x = bel[l], y = bel[r];
+  if (x == y) {
+    push(x);
+    for (int i = l; i &lt;= r; ++i) a[i] += v, sum[x] += v;
+    return;
+  }
+  push(x); push(y);
+  for (int i = l; i &lt;= R[x]; ++i) a[i] += v, sum[x] += v;
+  for (int i = L[y]; i &lt;= r; ++i) a[i] += v, sum[y] += v;
+  for (int b = x + 1; b &lt; y; ++b) {
+    tag[b] += v;
+    sum[b] += 1LL * (R[b] - L[b] + 1) * v;
+  }
+}
+
+long long range_sum(int l, int r) {
+  long long ans = 0;
+  int x = bel[l], y = bel[r];
+  if (x == y) {
+    for (int i = l; i &lt;= r; ++i) ans += a[i] + tag[x];
+    return ans;
+  }
+  for (int i = l; i &lt;= R[x]; ++i) ans += a[i] + tag[x];
+  for (int i = L[y]; i &lt;= r; ++i) ans += a[i] + tag[y];
+  for (int b = x + 1; b &lt; y; ++b) ans += sum[b];
+  return ans;
+}</code></pre></div>
+          </div>
+        </details>
+
+        <h3>区间加与区间内 \(\le x\) 的数目</h3>
+        <p>仅有块和已经不够。对每块额外维护一份排好序的 `ord[b]`，但排序数组中不写入整块懒标记。查询整块时，在 `ord[b]` 中二分 `x-tag[b]`；修改完整块仍只改 `tag`，修改散块后重排该块。</p>
+        <div class="table-wrap"><table><thead><tr><th>操作</th><th>散块</th><th>整块</th><th>总复杂度</th></tr></thead><tbody>
+          <tr><td>区间加</td><td>至多两块，逐点修改并排序：\(O(B\log B)\)</td><td>每块改标记：\(O(n/B)\)</td><td>\(O(B\log B+n/B)\)</td></tr>
+          <tr><td>查询 \(\#\{a_i\le x\}\)</td><td>逐点比较：\(O(B)\)</td><td>每块一次 `upper_bound`：\(O((n/B)\log B)\)</td><td>\(O(B+(n/B)\log B)\)</td></tr>
+        </tbody></table></div>
+        <p>若修改、询问同阶，取 \(B=\Theta(\sqrt n)\)，两类操作的最坏复杂度都是 \(O(\sqrt n\log n)\)。如果只有询问而几乎不修改，可以适当增大块长；不要无视操作比例。</p>
+        <details class="toggle">
+          <summary><span class="toggle-kicker">C++</span>排序块的重构与计数</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>sorted-block.cpp<button class="copy">复制</button></div><pre><code>vector&lt;long long&gt; ord[K];
+
+void rebuild(int b) {
+  ord[b].clear();
+  for (int i = L[b]; i &lt;= R[b]; ++i) ord[b].push_back(a[i]);
+  sort(ord[b].begin(), ord[b].end());
+}
+
+int count_leq(int l, int r, long long x) {
+  int ans = 0, bl = bel[l], br = bel[r];
+  if (bl == br) {
+    for (int i = l; i &lt;= r; ++i) ans += a[i] + tag[bl] &lt;= x;
+    return ans;
+  }
+  for (int i = l; i &lt;= R[bl]; ++i) ans += a[i] + tag[bl] &lt;= x;
+  for (int i = L[br]; i &lt;= r; ++i) ans += a[i] + tag[br] &lt;= x;
+  for (int b = bl + 1; b &lt; br; ++b)
+    ans += upper_bound(ord[b].begin(), ord[b].end(), x - tag[b]) - ord[b].begin();
+  return ans;
+}</code></pre></div></div>
+        </details>
+
+        <h3>区间加与区间第 \(k\) 小</h3>
+        <p>第 \(k\) 小本身不直接维护，而是在值域上二分答案。判断 `mid` 是否可行，只需询问区间内 \(\le mid\) 的数是否至少有 \(k\) 个。</p>
+        <div class="formula cyan">\[
+          \operatorname{kth}(l,r,k)
+          =\min\left\{x:\#\{i\in[l,r]\mid a_i\le x\}\ge k\right\}.
+        \]</div>
+        <p>设值域二分进行 \(D\) 次。固定 \(B=\sqrt n\) 时，查询是 \(O(D\sqrt n\log n)\)；若更新与第 \(k\) 小查询同阶，重新平衡</p>
+        <div class="formula">\[
+          B\log B+\frac nB
+          \quad\text{与}\quad
+          D\left(B+\frac nB\log B\right),
+        \]</div>
+        <p>在 \(D=\Theta(\log n)\) 时可取 \(B=\Theta(\sqrt{n\log n})\)，得到约 \(O(\sqrt n\log^{3/2}n)\) 的单次最坏复杂度。工程上常按数据范围在理论值附近调块长；若直接取 \(B=\sqrt n\)，则写成更熟悉的 \(O(\sqrt n\log n\log V)\)。</p>
+        <div class="callout"><div class="callout-title">值域 \(V\) 到底是什么？</div><p>若数值是 64 位整数，可以固定二分 63 次；若所有修改离线已知，也可以在可能出现的数值或适当候选集合上二分。后者并非总能直接离散化，因为“区间加”会产生组合后的新值，必须先证明候选集合完整。</p></div>
+      </section>
+
+      <section class="section" id="balance">
+        <div class="section-head">
+          <div class="section-no">02 / BALANCE</div>
+          <div><h2>根号平衡</h2><p class="section-intro">分块也可以只用来改变某一类操作的代价：把高频操作压到 \(O(1)\)，允许低频操作变成 \(O(\sqrt n)\)，或者用整块的 \(O(1)\) 去平衡边角处的 \(\log n\)。</p></div>
+        </div>
+        <p>树状数组把单点修改和前缀查询都做成 \(O(\log n)\)，这是均衡但不一定最优的选择。普通块状数组可以做出两种不对称接口：</p>
+        <div class="choice-line">
+          <div><b>POINT UPDATE</b><span>直接改元素和块摘要，单点修改 \(O(1)\)，区间查询 \(O(B+n/B)\)。</span></div>
+          <div><b>RANGE UPDATE</b><span>整块打标记，区间修改 \(O(B+n/B)\)，单点查询只读元素与标记，\(O(1)\)。</span></div>
+          <div><b>CHOOSE BY COUNTS</b><span>若外层算法调用两类操作的次数差很多，应把 \(O(1)\) 留给调用更多的一侧。</span></div>
+        </div>
+        <p>更一般地，若每个询问要处理 \(B\) 个边角对象，每个对象代价 \(T\)，而整块数量是 \(m/B\)，那么</p>
+        <div class="formula">\[
+          T_{\mathrm{query}}(B)=O\!\left(BT+\frac mB\right),qquad
+          B=\Theta\!\left(\sqrt{\frac mT}\right),qquad
+          T_{\mathrm{query}}=O(\sqrt{mT}).
+        \]</div>
+        <p>这就是“根号和另一部分的 \(O(1)\) 去平衡一个 \(\log\)”：如果边角对象要做一次 \(O(\log n)\) 查询，就令 \(T=\log n\)，复杂度从机械取 \(B=\sqrt m\) 的 \(O(\sqrt m\log n)\)，收紧到 \(O(\sqrt{m\log n})\)。</p>
+
+        <h3>例子：区间函数的动态求和</h3>
+        <div class="problem">
+          <h4>模型问题：区间和函数</h4>
+          <p>给定数组 \(a_1,\ldots,a_n\) 与 \(m\) 个函数 \(F_i=\sum_{j=l_i}^{r_i}a_j\)。支持把 \(a_x\) 改为 \(y\)，以及询问 \(\sum_{i=L}^{R}F_i\)。</p>
+          <p class="problem-meta">教学模型 · 重点是参数平衡，不限定在线评测平台</p>
+        </div>
+        <p>把函数编号按块长 \(B\) 分块。对每个函数块 \(c\)，维护其中所有函数之和</p>
+        <div class="formula cyan">\[
+          S_c=\sum_{i\in c}F_i,qquad
+          w_{c,x}=\#\{i\in c:l_i\le x\le r_i\}.
+        \]</div>
+        <p>\(w_{c,x}\) 表示“第 \(x\) 个数字对函数块 \(c\) 贡献了几次”。它可以对每个函数块把所有 \([l_i,r_i]\) 做差分，再求前缀和得到。</p>
+        <div class="steps">
+          <div class="step"><div><strong>修改 \(a_x\)。</strong>令 \(\Delta=y-a_x\)，则每个函数块执行 \(S_c\mathrel{+}=\Delta w_{c,x}\)。共有 \(m/B\) 块，所以是 \(O(m/B)\)；数组本身同步在 BIT 中单点修改。</div></div>
+          <div class="step"><div><strong>询问 \([L,R]\) 的函数和。</strong>完整函数块直接加 \(S_c\)，共 \(O(m/B)\)；两端至多 \(2B\) 个函数分别用 BIT 求 \(F_i\)，代价 \(O(B\log n)\)。</div></div>
+          <div class="step"><div><strong>选块长。</strong>平衡 \(m/B\) 与 \(B\log n\)，取 \(B\asymp\sqrt{m/\log n}\)，单次操作 \(O(\sqrt{m\log n})\)。</div></div>
+        </div>
+        <p>若忽略对数并令 \(n,m\) 同阶，常写成块长 \(\Theta(\sqrt n)\)、单次修改与询问 \(O(\sqrt n)\)，预处理 `w` 的时间和空间为 \(O(nm/B+m)=O(m\sqrt n)\)。保留对数时应使用上面的精确平衡。</p>
+        <details class="toggle">
+          <summary><span class="toggle-kicker">C++</span>区间函数分块的核心结构</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>function-block.cpp<button class="copy">复制</button></div><pre><code>// coef[c][x] = 函数块 c 中，有多少个区间覆盖位置 x
+vector&lt;vector&lt;int&gt;&gt; coef(blockCnt, vector&lt;int&gt;(n + 2));
+vector&lt;long long&gt; blockSum(blockCnt);
+
+// 预处理：每个函数 [l[i], r[i]] 在所属函数块的差分数组上加一
+for (int i = 1; i &lt;= m; ++i) {
+  int c = (i - 1) / B;
+  ++coef[c][l[i]];
+  --coef[c][r[i] + 1];
+}
+for (int c = 0; c &lt; blockCnt; ++c)
+  for (int x = 1; x &lt;= n; ++x) coef[c][x] += coef[c][x - 1];
+
+void change_number(int x, long long y) {
+  long long delta = y - a[x];
+  a[x] = y; bit.add(x, delta);
+  for (int c = 0; c &lt; blockCnt; ++c)
+    blockSum[c] += delta * coef[c][x];
+}
+
+long long function_value(int i) {
+  return bit.sum(r[i]) - bit.sum(l[i] - 1);
+}
+
+// [L,R]：两端逐个算，中间完整函数块读取 blockSum
+</code></pre></div></div>
+        </details>
+      </section>
+
+      <section class="section" id="query-block">
+        <div class="section-head">
+          <div class="section-no">03 / REBUILD</div>
+          <div><h2>按询问分块</h2><p class="section-intro">有时不在序列上下刀，而把时间轴上的操作每 \(B\) 个分成一批。块外信息一次重构，块内只有少量“脏对象”，直接修补。</p></div>
+        </div>
+        <p>这是定期重构的基本形态。设一次全局重构代价为 \(R(n)\)，处理一个块内单次操作的补丁代价为 \(P(B)\)，总复杂度通常写成</p>
+        <div class="formula">\[
+          O\!\left(\frac qB R(n)+qP(B)\right).
+        \]</div>
+        <p>常见做法是：在一个询问块开始时，把之前所有修改永久写回，重建静态结构；块内至多出现 \(B\) 个修改位置或特殊对象，查询先取静态答案，再枚举这些脏对象修正。</p>
+        <h3>区间操作的“原子段”</h3>
+        <p>如果块内操作都是区间操作，可以收集本块所有 \(l\) 与 \(r+1\)，排序去重后把整个序列切成 \(O(B)\) 个原子段。对本块任一操作区间，每个原子段要么完全包含、要么完全不交，不会再出现散块。</p>
+        <div class="steps">
+          <div class="step"><div>读入这一批至多 \(B\) 个操作，收集所有端点，建立原子段。</div></div>
+          <div class="step"><div>把旧序列在每个原子段上的摘要一次算好；块内修改可以对完整原子段打简单标记。</div></div>
+          <div class="step"><div>处理完一批后把标记写回原序列，丢弃局部结构，进入下一块。</div></div>
+        </div>
+        <div class="callout warn"><div class="callout-title">按询问分块不是自动得到 \(O(\sqrt n)\)</div><p>必须明确写出“重构多少次”“一个块里有多少脏对象”“每次查询怎样修正”。常见结果是 \(O((q/B)R+qB)\)，此时才取 \(B\approx\sqrt R\)。如果块内两两作用是 \(O(B^2)\)，最优参数会随之改变。</p></div>
+      </section>
+
+      <section class="section" id="tree-block">
+        <div class="section-head">
+          <div class="section-no">04 / TREE</div>
+          <div><h2>树上分块：只保留概念</h2><p class="section-intro">树没有天然的连续块，但可以选出少量关键点，把长路径压成“块内短走 + 关键点间跳跃”。该技巧远少于树剖和点分治，知道结构即可。</p></div>
+        </div>
+        <p>设阈值为 \(B\)。一种常用构造按 DFS 栈自底向上凑块：当当前未归块点数达到 \(B\)，选某个祖先为关键点并弹出一块。可以保证块数 \(O(n/B)\)，每块大小 \(O(B)\)；查询时块内暴力，关键点之间使用预处理。</p>
+        <p>另一类写法常被口头称为“随机撒点”：抽取约 \(n/B\) 个候选关键点，再补齐没有被覆盖的长祖先链。需要注意，<strong>纯粹均匀随机抽点不能保证最近关键点距离一定不超过 \(B\)</strong>；在链上最大空隙通常会多一个对数因子。要严格保证距离，应使用贪心或 DFS 构造，使每个点到最近关键点祖先的距离为 \(O(B)\)。</p>
+        <div class="formula cyan">\[
+          \#\text{关键点}=O(n/B),qquad
+          \text{块内距离}=O(B),qquad
+          B=\Theta(\sqrt n).
+        \]</div>
+        <details class="toggle">
+          <summary><span class="toggle-kicker">WHEN</span>什么时候才考虑树上分块？</summary>
+          <div class="toggle-body"><ul class="clean"><li>路径信息不满足结合律，难以用树剖线段树合并；</li><li>对每个关键点可以预处理较重的信息，例如到关键点祖先的 bitset；</li><li>单次询问允许 \(O(\sqrt n)\)，实现复杂度比高阶动态树更重要。</li></ul><p>如果只是普通路径和、最值或可结合信息，优先树链剖分；如果询问具有明显的“经过中心”结构，优先点分治。</p></div>
+        </details>
+      </section>
+
+      <section class="section" id="sqrt-divide">
+        <div class="section-head">
+          <div class="section-no">05 / SPLIT</div>
+          <div><h2>根号分治</h2><p class="section-intro">根号分治不一定真的切数组。它选择一个参数，把对象分成“小参数很多但单个便宜”和“大参数单个昂贵但数量很少”两类。</p></div>
+        </div>
+        <p class="lead">这一部分先看题，再从题解中抽象套路。判断一道题是否真的匹配根号分治，要找到一个可证明的总量约束，而不是看到数据范围 \(10^5\) 就猜 \(\sqrt n\)。</p>
+      </section>
+
+      <section class="section" id="frequency">
+        <div class="section-head">
+          <div class="section-no">06 / TOTAL SUM</div>
+          <div><h2>总和受限时，不同参数很少</h2><p class="section-intro">若干个互不相同的正整数总和不超过 \(N\) 时，它们的种类数只有 \(O(\sqrt N)\)。频次与字符串长度是最常见的两个来源。</p></div>
+        </div>
+        <div class="formula">\[
+          1+2+\cdots+t=\frac{t(t+1)}2\le N
+          \quad\Longrightarrow\quad
+          t=O(\sqrt N).
+        \]</div>
+
+        <div class="problem">
+          <h4><a href="https://codeforces.com/problemset/problem/940/F" target="_blank" rel="noreferrer">CF 940F · Machine Learning</a></h4>
+          <p>维护长度为 \(n\) 的数组，支持单点修改。每次询问区间 \([l,r]\)，设 \(c_x\) 为数值 \(x\) 在区间中的出现次数，求集合 \(\{c_x\}\) 的正整数 mex。\(n,q\le10^5\)。</p>
+          <p class="problem-meta">频次之和受限 · 带修莫队</p>
+        </div>
+        <!-- SOLUTION:START -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">SOLUTION</span>为什么只需检查根号级别的频次？</summary>
+          <div class="toggle-body">
+            <p>若答案大于 \(t\)，说明频次 \(1,2,\ldots,t\) 都至少出现过一次。选出对应的不同数值，它们在区间中一共至少占据</p>
+            <div class="formula">\[
+              1+2+\cdots+t=\frac{t(t+1)}2
+            \]</div>
+            <p>个位置，因此 \(t=O(\sqrt n)\)。用带修莫队维护 `cnt[value]`，再维护 `freqCnt[c]` 表示当前有多少个值恰出现 \(c\) 次。回答时从 \(1\) 扫到约 \(\sqrt{2n}+1\)，第一个 `freqCnt[c]==0` 的 \(c\) 就是答案。</p>
+            <p>这里真正的根号不是莫队块长，而是<strong>答案值域本身只有根号</strong>。莫队负责动态维护区间，三维排序会在后文讲。</p>
+          </div>
+        </details>
+        <!-- SOLUTION:END -->
+
+        <div class="problem">
+          <h4><a href="https://codeforces.com/problemset/problem/963/D" target="_blank" rel="noreferrer">CF 963D · Frequency of String</a></h4>
+          <p>给定文本串 \(s\) 与 \(q\) 个互不相同的模式串 \(m_i\)。对每个询问给出 \(k_i\)，求文本中包含至少 \(k_i\) 次 \(m_i\) 出现的最短子串长度；所有输入字符串总长不超过 \(10^5\)。</p>
+          <p class="problem-meta">总串长受限 · 按模式串长度分组</p>
+        </div>
+        <!-- SOLUTION:START -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">SOLUTION</span>按相同长度一起匹配</summary>
+          <div class="toggle-body">
+            <p>设所有模式串总长为 \(M\)。出现过的不同长度若有 \(t\) 种，则这些长度至少是 \(1,2,\ldots,t\)，所以 \(t=O(\sqrt M)\)。</p>
+            <p>对每个出现过的长度 \(L\)，扫描文本中所有长度为 \(L\) 的子串，用双哈希或后缀结构判断它等于哪个询问串，把起点加入该模式的出现位置表。因为同一长度的模式串互不相同，每个文本起点至多归入一个模式，单个长度只产生 \(O(|s|)\) 次记录。</p>
+            <p>对模式 \(m_i\) 的出现起点 \(p_1&lt;p_2&lt;\cdots\)，滑动长度为 \(k_i\) 的窗口：</p>
+            <div class="formula cyan">\[
+              \min_j\bigl(p_{j+k_i-1}-p_j+|m_i|\bigr).
+            \]</div>
+            <p>总扫描复杂度为 \(O(|s|\sqrt M+M)\) 次哈希操作。它比“短串暴力、长串很少”的二分法更进一步：直接利用<strong>不同长度的种类数</strong>只有根号。</p>
+          </div>
+        </details>
+        <!-- SOLUTION:END -->
+
+        <div class="callout"><div class="callout-title">与 LOJ 6031「雅礼集训 2017 Day1」字符串的区别</div><p>LOJ 6031 也用根号分治，但它利用的是询问串长度 \(k\) 与询问数 \(q\) 的乘积受限：短串枚举子串，长串时询问数量少。这里选 CF 963D，是因为它更严格地对应“所有字符串总长受限 \(\Rightarrow\) 不同长度只有 \(O(\sqrt M)\) 种”。</p></div>
+      </section>
+
+      <section class="section" id="degree">
+        <div class="section-head">
+          <div class="section-no">07 / GRAPH</div>
+          <div><h2>按度数划分大小点</h2><p class="section-intro">无向图的总度数为 \(2m\)。度数大于 \(B\) 的点最多 \(2m/B\) 个；小点可以扫邻居，大点可以预处理对所有重点的影响。</p></div>
+        </div>
+        <div class="formula">\[
+          H\cdot B&lt;\sum_{v\text{ 为大点}}\deg(v)\le2m
+          \quad\Longrightarrow\quad
+          H=O(m/B).
+        \]</div>
+        <div class="problem">
+          <h4><a href="https://codeforces.com/problemset/problem/398/D" target="_blank" rel="noreferrer">CF 398D · Instant Messanger</a></h4>
+          <p>有 \(n\) 个用户与动态好友图，支持上线、下线、加边、删边，以及询问某个用户当前有多少在线好友。\(n\le5\times10^4,m\le1.5\times10^5,q\le2.5\times10^5\)。</p>
+          <p class="problem-meta">动态图邻居统计 · 小点扫边 / 大点维护答案</p>
+        </div>
+        <!-- SOLUTION:START -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">SOLUTION</span>统一按“可能出现过的边”划分大小点</summary>
+          <div class="toggle-body">
+            <p>先离线收集初始边与所有 `add` 操作中出现的边，得到并图 \(G^*\)。以后任意时刻的当前图都是 \(G^*\) 的子图。令 \(E=|E(G^*)|\)，取 \(B\approx\sqrt E\)，在并图中度数至少 \(B\) 的点为大点，大点数 \(O(E/B)\)。</p>
+            <ul class="clean">
+              <li>对每个大点 \(h\)，维护 `sum[h]`：当前与 \(h\) 相邻且在线的点数。</li>
+              <li>用户 \(u\) 上下线时，只枚举并图中与 \(u\) 相邻的大点，修改这些 `sum`；最多经过全部大点，\(O(E/B)\)。</li>
+              <li>加删边 \((u,v)\) 时维护当前邻接集合；若端点是大点，按另一端是否在线修正它的 `sum`，\(O(1)\) 期望时间。</li>
+              <li>询问大点直接返回 `sum`；询问小点扫描当前邻居。它在并图中的度数小于 \(B\)，所以是 \(O(B)\)。</li>
+            </ul>
+            <p>大点与大点的关系并没有被漏掉：一条大—大边增删时会同时修正两个端点的 `sum`；一次大点上下线也会通过预存的“大点邻居表”影响所有相邻大点。取 \(B=\Theta(\sqrt E)\)，单次操作 \(O(\sqrt E)\)。</p>
+          </div>
+        </details>
+        <!-- SOLUTION:END -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">C++</span>动态图大小点的维护骨架</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>heavy-vertex.cpp<button class="copy">复制</button></div><pre><code>vector&lt;int&gt; heavyNbr[N];      // 并图中，与 u 相邻的大点
+unordered_set&lt;int&gt; adj[N];    // 当前真正存在的边
+bool online[N], heavy[N];
+int sumOnline[N];
+
+void set_online(int u, bool on) {
+  int delta = on ? 1 : -1;
+  online[u] = on;
+  for (int h : heavyNbr[u]) sumOnline[h] += delta;
+}
+
+void add_edge(int u, int v) {
+  adj[u].insert(v); adj[v].insert(u);
+  if (heavy[u]) sumOnline[u] += online[v];
+  if (heavy[v]) sumOnline[v] += online[u];
+}
+
+void del_edge(int u, int v) {
+  if (heavy[u]) sumOnline[u] -= online[v];
+  if (heavy[v]) sumOnline[v] -= online[u];
+  adj[u].erase(v); adj[v].erase(u);
+}
+
+int query(int u) {
+  if (heavy[u]) return sumOnline[u];
+  int ans = 0;
+  for (int v : adj[u]) ans += online[v];
+  return ans;
+}</code></pre></div></div>
+        </details>
+      </section>
+
+      <section class="section" id="monotone">
+        <div class="section-head">
+          <div class="section-no">08 / MONOTONE</div>
+          <div><h2>单调函数的整张表</h2><p class="section-intro">当答案函数单调，而且参数与函数值满足乘积上界，整张 \(f(1),\ldots,f(n)\) 不必逐点用昂贵算法计算：一边枚举，另一边只剩根号种答案。</p></div>
+        </div>
+        <div class="problem">
+          <h4><a href="https://codeforces.com/problemset/problem/1968/G2" target="_blank" rel="noreferrer">CF 1968G2 · Division + LCP</a></h4>
+          <p>给定长度为 \(n\) 的字符串 \(s\)。对每个 \(k\)，把 \(s\) 划分成恰好 \(k\) 个连续非空段，求这些段的最长公共前缀长度的最大值 \(f_k\)。输出给定范围内的所有 \(f_k\)。总 \(n\le2\times10^5\)。</p>
+          <p class="problem-meta">单调答案 · \(k f_k\le n\) · 小 k 二分 / 小长度暴力</p>
+        </div>
+        <!-- SOLUTION:START -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">SOLUTION</span>为什么正好是“枚举一边，二分另一边”？</summary>
+          <div class="toggle-body">
+            <p>预处理 Z 函数。给定候选长度 \(len\)，从左到右贪心选择与前缀相同、互不重叠的长度 \(len\) 子串，记最多能选 \(g(len)\) 个。检查一次是 \(O(n)\)，并且 \(g\) 随 \(len\) 单调不增。</p>
+            <p>这与题面的“把整串分成恰好 \(k\) 段”等价：若各段公共前缀长至少为 \(len\)，每个分段起点都是一次前缀匹配，且相邻起点距离至少为 \(len\)；反过来，把这些匹配起点当作分界即可构造分段。</p>
+            <p>题目答案等价为</p>
+            <div class="formula">\[
+              f_k=\max\{len:g(len)\ge k\},qquad kf_k\le n.
+            \]</div>
+            <p>取 \(S=\lceil\sqrt n\rceil\)：</p>
+            <ul class="clean">
+              <li>对 \(k\le S\)，答案可能很大，但这样的 \(k\) 只有 \(S\) 个。利用单调性二分最大的 \(len\)，共 \(O(nS\log n)\) 的朴素检查量。</li>
+              <li>对 \(k&gt;S\)，由 \(kf_k\le n\) 得 \(f_k&lt;S\)。只需枚举所有 \(len\le S\)，直接算出 \(g(len)\)，并令 `ans[g(len)] = max(ans[g(len)], len)`。</li>
+              <li>最后从大到小做 `ans[k]=max(ans[k],ans[k+1])`，因为“能出现 \(k+1\) 次”必然也能出现 \(k\) 次。</li>
+            </ul>
+            <p>官方朴素实现是 \(O(n\sqrt n\log n)\)；用额外数据结构可加速检查，但本节关注的是分治结构。它与数论分块完全同源：小自变量逐个算，大自变量处函数值被乘积上界压到根号以内。</p>
+          </div>
+        </details>
+        <!-- SOLUTION:END -->
+        <div class="callout"><div class="callout-title">抽象判定条件</div><p>若 \(f(x)\) 单调且 \(x f(x)\le N\)，取阈值 \(S\)。对 \(x\le S\) 枚举自变量；对 \(x>S\)，函数值至多 \(N/S\) 种，可以枚举值并二分其最后出现位置。取 \(S\approx\sqrt N\) 平衡两侧。</p></div>
+      </section>
+
+      <section class="section" id="number-block">
+        <div class="section-head">
+          <div class="section-no">09 / FLOOR</div>
+          <div><h2>数论分块</h2><p class="section-intro">令 \(f(i)=\lfloor n/i\rfloor\)。这是最标准的“单调、整值、后半段值域很小”：不同函数值只有 \(O(\sqrt n)\) 种，而且每种值出现位置连续。</p></div>
+        </div>
+        <h3>为什么只有 \(O(\sqrt n)\) 种值？</h3>
+        <ul class="clean">
+          <li>当 \(i\le\sqrt n\) 时，只有 \(O(\sqrt n)\) 个自变量；</li>
+          <li>当 \(i&gt;\sqrt n\) 时，\(\lfloor n/i\rfloor&lt;\sqrt n\)，函数值只有 \(O(\sqrt n)\) 种。</li>
+        </ul>
+        <p>因此块数不超过约 \(2\sqrt n\)。这与上一节的单调函数思路相同，只是这里不必二分断点，因为整数除法能直接算出当前平台的右端点。</p>
+
+        <h3>为什么 \(r=n/(n/l)\) 正确？</h3>
+        <p>当前左端点为 \(l\)，令 \(q=\lfloor n/l\rfloor\)。我们希望找到最大的 \(r\)，使所有 \(i\in[l,r]\) 都满足 \(\lfloor n/i\rfloor=q\)。</p>
+        <div class="formula">\[
+          \left\lfloor\frac ni\right\rfloor=q
+          \iff q\le\frac ni&lt;q+1
+          \iff \frac n{q+1}&lt;i\le\frac nq.
+        \]</div>
+        <p>最大的整数 \(i\) 就是 \(\lfloor n/q\rfloor\)。把 \(q=\lfloor n/l\rfloor\) 代回：</p>
+        <div class="formula cyan">\[
+          r=\left\lfloor\frac n{\lfloor n/l\rfloor}\right\rfloor,
+          \qquad\text{C++ 中即 }r=n/(n/l).
+        \]</div>
+        <details class="toggle" open>
+          <summary><span class="toggle-kicker">C++</span>数论分块基本模板</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>floor-block.cpp<button class="copy">复制</button></div><pre><code>// 计算 sum_{i=1}^n floor(n / i)
+long long ans = 0;
+for (long long l = 1, r; l &lt;= n; l = r + 1) {
+  long long q = n / l;       // 当前整块的函数值
+  r = n / q;                 // 这个值最后出现在哪里
+  ans += (r - l + 1) * q;    // [l,r] 整块计算
+}
+</code></pre></div><p>循环不变量：进入一轮时 \(l\) 是尚未处理的最小下标；算出最大 \(r\) 后整段贡献一次加入，再令 \(l=r+1\)。块数 \(O(\sqrt n)\)。</p></div>
+        </details>
+
+        <h3>多个取整式与嵌套分块</h3>
+        <p>若同一求和式同时出现 \(\lfloor n/i\rfloor\) 与 \(\lfloor m/i\rfloor\)，当前块必须让两者都不变，因此右端点取交集：</p>
+        <div class="formula">\[
+          r=\min\left(
+          \left\lfloor\frac n{\lfloor n/l\rfloor}\right\rfloor,
+          \left\lfloor\frac m{\lfloor m/l\rfloor}\right\rfloor
+          \right).
+        \]</div>
+        <p>这是“多维数论分块”，块数仍可由各自断点集合的并控制，常写作 \(O(\sqrt n+\sqrt m)\)。它与“外层数论分块的每一块里，再调用一次数论分块”不是同一件事。</p>
+        <p>若外层遍历 \(x=\lfloor n/l\rfloor\) 的不同值，每次执行一个 \(O(\sqrt x)\) 的内层分块，则总复杂度为</p>
+        <div class="formula amber">\[
+          \sum_{x\in D(n)}O(\sqrt x)=O(n^{3/4}),
+          \qquad D(n)=\left\{\left\lfloor\frac ni\right\rfloor:1\le i\le n\right\}.
+        \]</div>
+        <p>证明分两段：小商部分贡献 \(\sum_{x\le\sqrt n}\sqrt x=O(n^{3/4})\)；大商可写成 \(x=\lfloor n/i\rfloor\)、\(i\le\sqrt n\)，贡献 \(\sum_{i\le\sqrt n}\sqrt{n/i}=O(n^{3/4})\)。所以“两层”不是 \(O(n)\)，也不能把两个根号直接相乘。</p>
+
+        <div class="problem">
+          <h4><a href="https://www.luogu.com.cn/problem/P3455" target="_blank" rel="noreferrer">P3455 [POI 2007] ZAP-Queries</a></h4>
+          <p>每次给定 \(a,b,d\)，求满足 \(1\le x\le a\)、\(1\le y\le b\) 且 \(\gcd(x,y)=d\) 的有序对数量。询问数与 \(a,b\) 均不超过 \(5\times10^4\)。</p>
+          <p class="problem-meta">莫比乌斯反演 · 双取整式共同分块</p>
+        </div>
+        <!-- SOLUTION:START -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">SOLUTION</span>反演后，为什么一整段可以一起算？</summary>
+          <div class="toggle-body">
+            <p>令 \(A=\lfloor a/d\rfloor\)、\(B=\lfloor b/d\rfloor\)，问题变成统计 \(1\le x\le A,1\le y\le B\) 中互质的有序对。由莫比乌斯反演：</p>
+            <div class="formula">\[
+              \mathrm{ans}=\sum_{k=1}^{\min(A,B)}
+              \mu(k)\left\lfloor\frac Ak\right\rfloor
+              \left\lfloor\frac Bk\right\rfloor.
+            \]</div>
+            <p>预处理 \(M(t)=\sum_{i=1}^{t}\mu(i)\)。在 \([l,r]\) 内两个商都不变时，这一块的贡献为</p>
+            <div class="formula cyan">\[
+              \bigl(M(r)-M(l-1)\bigr)
+              \left\lfloor\frac Al\right\rfloor
+              \left\lfloor\frac Bl\right\rfloor,
+            \]</div>
+            <p>其中</p>
+            <div class="formula">\[
+              r=\min\left(\frac A{A/l},\frac B{B/l}\right).
+            \]</div>
+            <p>单次询问 \(O(\sqrt A+\sqrt B)\)，预处理莫比乌斯函数与前缀和为线性筛 \(O(N)\)。本题恰好展示了“多个取整式取共同右端点”，而不是机械嵌套两层循环。</p>
+          </div>
+        </details>
+        <!-- SOLUTION:END -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">C++</span>ZAP-Queries 的求和核心</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>zap-query.cpp<button class="copy">复制</button></div><pre><code>long long solve(int a, int b, int d) {
+  int A = a / d, B = b / d;
+  long long ans = 0;
+  for (int l = 1, r; l &lt;= min(A, B); l = r + 1) {
+    r = min(A / (A / l), B / (B / l));
+    ans += 1LL * (prefixMu[r] - prefixMu[l - 1])
+                 * (A / l) * (B / l);
+  }
+  return ans;
+}
+</code></pre></div></div>
+        </details>
+      </section>
+
+      <section class="section" id="mo">
+        <div class="section-head">
+          <div class="section-no">10 / MO</div>
+          <div><h2>莫队算法</h2><p class="section-intro">对静态区间询问重新排序，使相邻询问的左右端点总移动距离足够小。只要加入或删除一个端点能快速更新答案，就能离线处理一批本来互不相关的区间。</p></div>
+        </div>
+        <p>把每个询问看成平面点 \((l,r)\)。莫队不是证明答案正确的新算法：`add` / `del` 始终维护当前区间的真实答案；排序只负责让从一个点走到下一个点的曼哈顿路径足够短。</p>
+        <h3>排序与复杂度</h3>
+        <p>设左端点块长为 \(B\)。先按 \(\lfloor(l-1)/B\rfloor\) 排序，同块内按 \(r\) 排序。</p>
+        <ul class="clean">
+          <li>相邻询问的左端点在同一块时，每次最多移动 \(O(B)\)，总计 \(O(qB)\)。</li>
+          <li>每个左端点块内，右端点单调扫过至多 \(n\)；共有 \(O(n/B)\) 个左块，总计 \(O(n^2/B)\)。</li>
+        </ul>
+        <div class="formula">\[
+          T(B)=O\!\left(qB+\frac{n^2}{B}\right).
+        \]</div>
+        <p>当 \(q\asymp n\) 时取 \(B\asymp\sqrt n\)，得到 \(O(n\sqrt n)\) 次端点移动；一般情形可取 \(B\asymp n/\sqrt q\)，得到 \(O(n\sqrt q)\)。</p>
+
+        <h3>奇偶排序</h3>
+        <p>若每个左块都让右端点从小到大，进入下一块时 \(r\) 会从接近 \(n\) 突然退回。奇偶排序让偶数块按 \(r\) 升序、奇数块按 \(r\) 降序，使右端点像蛇一样来回扫，渐进复杂度不变，但通常显著减少常数。</p>
+        <details class="toggle" open>
+          <summary><span class="toggle-kicker">C++</span>普通莫队模板</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>mo.cpp<button class="copy">复制</button></div><pre><code>struct Query { int l, r, id; };
+int B;
+
+bool cmp(const Query&amp; x, const Query&amp; y) {
+  int bx = (x.l - 1) / B, by = (y.l - 1) / B;
+  if (bx != by) return bx &lt; by;
+  return (bx &amp; 1) ? x.r &gt; y.r : x.r &lt; y.r;
+}
+
+sort(qry.begin(), qry.end(), cmp);
+int L = 1, R = 0;
+for (auto [l, r, id] : qry) {
+  while (L &gt; l) add(--L);
+  while (R &lt; r) add(++R);
+  while (L &lt; l) del(L++);
+  while (R &gt; r) del(R--);
+  answer[id] = currentAnswer;
+}
+</code></pre></div><p>`add(pos)` 与 `del(pos)` 必须互为逆操作，并且只依赖当前维护状态。普通莫队真正的适用条件是端点移动足够便宜，通常要求均摊 \(O(1)\)。</p></div>
+        </details>
+      </section>
+
+      <section class="section" id="rollback-mo">
+        <div class="section-head">
+          <div class="section-no">11 / ROLLBACK</div>
+          <div><h2>回滚莫队</h2><p class="section-intro">当“加入元素”容易、删除元素困难时，不让主结构做删除。每个左端点块重新开始，右端点只增；临时加入的左侧散块在回答后撤销。</p></div>
+        </div>
+        <p>经典例子是区间众数贡献、区间最大 \(a_x\cdot cnt_x\) 等：加入一个数时可以更新最大值，但删除当前最大贡献后，无法 \(O(1)\) 找到新的最大值。</p>
+        <h3>逐块处理</h3>
+        <p>只处理跨块询问；左右端点落在同一块的询问长度不超过 \(B\)，直接暴力。</p>
+        <div class="steps">
+          <div class="step"><div><strong>固定左块。</strong>把永久区间初始化为空，令永久左端点为本块右端点 \(R_b+1\)，永久右端点也从这里开始。</div></div>
+          <div class="step"><div><strong>右端点只向右。</strong>本块询问按 \(r\) 升序，依次加入元素到永久结构，绝不删除右侧元素。</div></div>
+          <div class="step"><div><strong>临时补左端。</strong>保存当前答案快照，把 \([l,R_b]\) 逐个加入，得到该询问答案。</div></div>
+          <div class="step"><div><strong>回滚临时部分。</strong>把刚加入的左侧元素计数减回去，并恢复答案快照。永久右侧结构保持不变，继续下一个询问。</div></div>
+        </div>
+        <p>右端点在每个左块中总共移动 \(O(n)\)，总计 \(O(n^2/B)\)；每个询问临时加入至多 \(B\) 个左侧元素，总计 \(O(qB)\)。复杂度仍是 \(O(qB+n^2/B)\)。</p>
+        <div class="callout warn"><div class="callout-title">“回滚”不等于支持任意删除</div><p>只回滚本次询问临时加入的左侧元素，而且答案往往直接恢复快照，不从删后的计数重新计算。主结构中的右侧元素永远按加入顺序增长；切换左块时整体清空重来。</p></div>
+        <details class="toggle">
+          <summary><span class="toggle-kicker">C++</span>回滚莫队控制流程</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>rollback-mo.cpp<button class="copy">复制</button></div><pre><code>for (each leftBlock b) {
+  clear_all();
+  int baseL = blockRight[b] + 1;
+  int R = blockRight[b];
+
+  // 本块的跨块询问已按 r 升序
+  for (Query q : bucket[b]) {
+    while (R &lt; q.r) addPermanent(++R);
+
+    auto snapshot = currentAnswer;
+    for (int p = blockRight[b]; p &gt;= q.l; --p) addTemporary(p);
+    answer[q.id] = currentAnswer;
+
+    for (int p = q.l; p &lt;= blockRight[b]; ++p) undoTemporary(p);
+    currentAnswer = snapshot;
+  }
+}
+
+// 同块询问单独 O(B) 暴力，避免“永久右侧”为空时的边界讨论。
+</code></pre></div></div>
+        </details>
+      </section>
+
+      <section class="section" id="modify-mo">
+        <div class="section-head">
+          <div class="section-no">12 / TIME</div>
+          <div><h2>带修莫队与多维莫队</h2><p class="section-intro">一次单点修改给询问增加了时间坐标 \(t\)：询问 \((l,r,t)\) 要在“已经应用前 \(t\) 次修改”的版本上回答。移动时间指针时应用或撤销修改。</p></div>
+        </div>
+        <p>对每个询问记录它之前发生了多少次修改。排序通常按 \(l\) 块、\(r\) 块、\(t\) 排序，块长取 \(B=\Theta(n^{2/3})\)（当数组长度、修改数和询问数同阶）。</p>
+        <div class="formula">\[
+          \text{三维莫队总移动次数}=O(n^{5/3}),
+          \qquad\text{均摊到单询问约 }O(n^{2/3}).
+        \]</div>
+        <p>这个指数来自三类移动的平衡。设询问数 \(q\)、修改数 \(u\) 与数组长度都为 \(O(n)\)：</p>
+        <ul class="clean">
+          <li>\(l\) 始终留在当前左块附近，总移动量为 \(O(qB)\)；</li>
+          <li>对每个左块，\(r\) 按右块向前扫，跨块部分共 \(O(n^2/B)\)；同一右块内的抖动再计 \(O(qB)\)；</li>
+          <li>固定一对“左块、右块”后，\(t\) 单调扫描。块对至多 \(O((n/B)^2)\) 个，每对最多扫过 \(u\) 次修改，因此是 \(O(un^2/B^2)\)。</li>
+        </ul>
+        <div class="formula cyan">\[
+          T(B)=O\!\left(qB+\frac{n^2}{B}
+          +\frac{un^2}{B^2}\right).
+        \]</div>
+        <p>代入 \(q,u=\Theta(n)\)，主项是 \(nB\) 与 \(n^3/B^2\)。令二者同阶得到 \(B=\Theta(n^{2/3})\)，从而 \(T=O(n^{5/3})\)。若询问数、修改数不与 \(n\) 同阶，应从上式重新平衡，不能硬背块长。</p>
+        <p>时间移动一步时，若被修改位置 \(p\) 当前位于 \([L,R]\)，要先从结构删除旧值、写入新值、再加入新值；若不在当前区间，只交换数组中的当前值与修改记录中的备用值即可。这样同一段代码既能向前应用，也能向后撤销。</p>
+        <details class="toggle">
+          <summary><span class="toggle-kicker">C++</span>时间维度的可逆修改</summary>
+          <div class="toggle-body"><div class="codebox"><div class="codehead"><i class="dot"></i><i class="dot"></i><i class="dot"></i>mo-with-updates.cpp<button class="copy">复制</button></div><pre><code>struct Change { int pos, value; }; // value 与 a[pos] 始终一新一旧
+
+void move_time(int id) {
+  int p = change[id].pos;
+  if (L &lt;= p &amp;&amp; p &lt;= R) {
+    delValue(a[p]);
+    swap(a[p], change[id].value);
+    addValue(a[p]);
+  } else {
+    swap(a[p], change[id].value);
+  }
+}
+
+while (T &lt; q.t) move_time(++T); // 应用修改
+while (T &gt; q.t) move_time(T--); // 同一函数再次交换即撤销
+</code></pre></div></div>
+        </details>
+        <h3>更高维只是同一件事</h3>
+        <p>树上莫队会把路径转成欧拉序上的一到两个区间，再额外处理 LCA；带修树上莫队同时拥有路径端点和时间。原则没有变化：找到一组可逆的局部移动，再给高维询问点安排一条总路程较短的访问顺序。维度越高，理论复杂度与常数都迅速变差，通常只在没有更强结构时使用。</p>
+      </section>
+
+      <section class="section" id="secondary-mo">
+        <div class="section-head">
+          <div class="section-no">13 / OFFLINE²</div>
+          <div><h2>二次离线莫队 <span aria-label="选学">*</span></h2><p class="section-intro">选学内容。当莫队的端点移动次数可以接受，但单次 `add` / `del` 不是 \(O(1)\) 时，如果每次移动的贡献能写成两个前缀贡献之差，就把所有移动再次离线，批量计算。</p></div>
+        </div>
+        <div class="problem">
+          <h4><a href="https://www.luogu.com.cn/problem/P4887" target="_blank" rel="noreferrer">P4887 模板 · 莫队二次离线</a></h4>
+          <p>给定 \(n\) 个小于 \(2^{14}\) 的整数与 \(m\) 个区间询问。求区间内满足 \(i&lt;j\) 且 \(\operatorname{popcount}(a_i\oplus a_j)=k\) 的数对数量。\(n,m\le10^5\)。</p>
+          <p class="problem-meta">端点贡献可做前缀差分 · 莫队移动再次离线</p>
+        </div>
+        <!-- SOLUTION:START -->
+        <details class="toggle">
+          <summary><span class="toggle-kicker">SOLUTION</span>把一次端点移动拆成前缀事件</summary>
+          <div class="toggle-body">
+            <p>记 \(F(x,[l,r])\) 为 \(a_x\) 与区间 \([l,r]\) 中多少个数配对合法。普通莫队右端点从 \(r\) 扩到 \(r'\) 时，需要加入</p>
+            <div class="formula">\[
+              \sum_{x=r+1}^{r'}F(x,[l,x-1]).
+            \]</div>
+            <p>利用区间差分：</p>
+            <div class="formula cyan">\[
+              F(x,[l,x-1])=F(x,[1,x-1])-F(x,[1,l-1]).
+            \]</div>
+            <p>第一项只依赖 \(x\)，可预处理前缀和；第二项记录为事件“当扫描线到 \(l-1\) 时，询问若干个 \(x\) 对当前前缀的贡献”。左右端点的四种移动都做同样拆分，并给事件附上正负号。</p>
+            <p>然后从左到右扫描数组，维护当前前缀。预先列出所有满足 \(\operatorname{popcount}(mask)=k\) 的 14 位掩码；插入 \(a_i\) 时，对所有这些掩码执行 <code>cnt[a[i] ^ mask]++</code>，于是查询某个 \(a_x\) 在当前前缀中的合法伙伴数只需读 <code>cnt[a[x]]</code>，即 \(O(1)\)。</p>
+            <p>扫描线只插入 \(n\) 次，而离线事件覆盖的区间总长等于莫队端点总移动量。因此当 \(n,m\) 同阶时，总复杂度为</p>
+            <div class="formula">\[
+              O\!\left(n\binom{14}{k}+n\sqrt m\right),
+            \]</div>
+            <p>而不是普通莫队的 \(O\!\left(n\sqrt m\binom{14}{k}\right)\)。</p>
+            <p>最终先得到按莫队顺序相邻询问的答案增量，再做前缀累加恢复每个询问答案。二次离线的关键条件只有一句：<strong>一次移动的贡献能写成少数前缀函数之差</strong>；不能差分，就没有可离线的事件。</p>
+          </div>
+        </details>
+        <!-- SOLUTION:END -->
+        <div class="callout warn"><div class="callout-title">为什么还要先做莫队排序？</div><p>二次离线只降低“每次移动怎样算贡献”的代价，不会减少移动次数。若询问不先按莫队排序，记录下来的前缀事件可能有 \(O(nm)\) 个；排序后事件总数才是端点总移动次数 \(O(n\sqrt m)\) 级别。</p></div>
+      </section>
+
+      <section class="section" id="practice">
+        <div class="section-head">
+          <div class="section-no">14 / PRACTICE</div>
+          <div><h2>练习题</h2><p class="section-intro">题目按课件的知识顺序排列，从序列分块、树上分块与根号分治，过渡到数论分块和各类莫队。点击题名进入原题；建议先辨认“整块信息”和“散块代价”，再决定块长与维护方式。</p></div>
+        </div>
+        <div class="exercise-list">
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">01</span><h3><a href="https://www.luogu.com.cn/problem/P2801" target="_blank" rel="noreferrer">P2801 教主的魔法</a></h3></div>
+            <p class="exercise-statement">维护长度为 \(n\) 的身高序列：区间 \([l,r]\) 全部加 \(w\)，或询问其中不小于 \(c\) 的数有多少个。\(n\le 10^6\)，操作数 \(q\le 3000\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>按位置分块，每块保存原序列、排序副本和整块加法标记。整块修改只改标记；散块先下放标记，暴力修改后重排。询问时散块逐个判断，整块在排序副本中二分 \(c-tag\)。取 \(B\approx\sqrt n\)，单次复杂度为 \(O(B\log B+\frac nB\log B)\)，空间 \(O(n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">02</span><h3><a href="https://www.luogu.com.cn/problem/P3203" target="_blank" rel="noreferrer">P3203 [HNOI2010] 弹飞绵羊</a></h3></div>
+            <p class="exercise-statement">有 \(n\) 个依次编号的装置，从 \(i\) 会跳到 \(i+k_i\)。支持单点修改 \(k_i\)，并询问从指定装置出发多少次后跳出序列。\(n\le2\times10^5\)，操作数 \(m\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>按位置分块。对每个 \(i\) 维护第一次跳出当前块后到达的 \(nxt_i\)，以及这段合并跳跃包含的次数 \(cnt_i\)；块内从右向左即可重建。修改只重建所在块，查询不断执行 \(i\leftarrow nxt_i\) 并累加 \(cnt_i\)。块长取 \(B\approx\sqrt n\)，修改与查询均为 \(O(\sqrt n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">03</span><h3><a href="https://codeforces.com/problemset/problem/455/D" target="_blank" rel="noreferrer">CF455D Serega and Fun</a></h3></div>
+            <p class="exercise-statement">维护长度为 \(n\) 的序列：把区间 \([l,r]\) 循环右移一位，或询问其中等于 \(k\) 的元素个数；输入需用上次答案解密。\(n,q\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>用块状链表保存序列，每块维护各值出现次数。旋转操作删除位置 \(r\) 的元素并插到 \(l\)，沿途只需在相邻块之间传递一个边界元素；查询的散块暴力、整块直接读频次表。把块大小和块数都维持在 \(O(\sqrt n)\)，每次操作 \(O(\sqrt n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">04</span><h3><a href="https://www.luogu.com.cn/problem/P4168" target="_blank" rel="noreferrer">P4168 [Violet] 蒲公英</a></h3></div>
+            <p class="exercise-statement">给定长度为 \(n\) 的静态序列，多次强制在线询问区间众数；若有多个众数，输出值最小者。\(n\le4\times10^4\)，询问数 \(m\le5\times10^4\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>离散化后预处理任意连续整块区间的众数；同时为每个值保存全部出现位置，便于二分计算区间频次。询问时以内层整块众数为候选，再枚举左右散块出现的值并逐一核对频次。候选只有 \(O(B)\) 个，取 \(B\approx\sqrt n\)，预处理 \(O(n\sqrt n)\)，单次询问 \(O(\sqrt n\log n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">05</span><h3><a href="https://codeforces.com/problemset/problem/1619/H" target="_blank" rel="noreferrer">CF1619H Permutation and Queries</a></h3></div>
+            <p class="exercise-statement">给定 \(n\) 阶排列 \(p\)。支持交换 \(p_x,p_y\)，以及询问从 \(i\) 出发反复令 \(i\leftarrow p_i\) 共 \(k\) 次后的值。\(n,q\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>排列图由若干有向环组成。取 \(B\approx\sqrt n\)，维护 \(jump_u=p^B(u)\) 及逆排列。查询先做 \(\lfloor k/B\rfloor\) 次大跳，再暴力剩余步数。交换两条出边后，只有以 \(x\) 或 \(y\) 为后 \(B\) 步内节点的起点会改变 \(jump\)；沿逆边各回退 \(B\) 个点并重算即可。每次操作均为 \(O(\sqrt n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">06</span><h3><a href="https://www.luogu.com.cn/problem/P8353" target="_blank" rel="noreferrer">P8353 [SDOI/SXOI2022] 无处存储</a></h3></div>
+            <p class="exercise-statement">给定一棵以父亲数组表示的点权树，强制在线支持路径加与路径求和，答案按 \(2^{32}\) 处理。\(n\le7\times10^6\)，\(q\le5\times10^4\)，空间限制 64 MB。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>普通树剖的多组 \(O(n)\) 数组无法通过空间限制。随机选约 \(\sqrt n\) 个关键点并补入它们的 LCA，建立小虚树；关键点间的簇路径视为整块，普通点到最近簇路径的部分视为散块。每个簇维护长度、和与加法标记，路径拆到 LCA 两侧后，完整簇整体处理、两端暴力爬父亲。随机撒点下，虚树规模和普通点到簇路径的期望距离均为 \(O(\sqrt n)\)，故单次期望 \(O(\sqrt n)\)，额外空间只需 \(O(n/w+\sqrt n)\) 级标记与簇信息。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">07</span><h3><a href="https://www.luogu.com.cn/problem/P6177" target="_blank" rel="noreferrer">P6177 Count on a tree II</a></h3></div>
+            <p class="exercise-statement">给定一棵 \(n\) 点带颜色树，多次强制在线询问路径 \(u\leadsto v\) 上不同颜色的数量。\(n\le4\times10^4\)，询问数 \(m\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>取阈值 \(B\)，贪心选出 \(O(n/B)\) 个关键点，使每个点向上至关键点只需 \(O(B)\) 步。对关键点间路径预处理颜色 bitset。回答时先暴力收集 \(u,v\) 两端不满一块的颜色，中段直接并入预处理 bitset，最后做 `count()`。取 \(B\approx\sqrt n\)，单次包含 \(O(B)\) 次爬父亲和少量 bitset 运算；这是树分块而不是 Euler 序莫队。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">08</span><h3><a href="https://codeforces.com/problemset/problem/963/D" target="_blank" rel="noreferrer">CF963D Frequency of String</a></h3></div>
+            <p class="exercise-statement">给定字符串 \(s\)。每个询问给出互不相同的模式串 \(t_i\) 和整数 \(k_i\)，求包含至少 \(k_i\) 次 \(t_i\) 出现的最短子串长度，无解输出 \(-1\)。\(|s|\le10^5\)，所有模式串总长不超过 \(10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>设模式总长为 \(S\)。不同的模式长度至多 \(O(\sqrt S)\) 种：若有 \(d\) 种，最小总长已是 \(1+\cdots+d\)。按长度分组；对每个出现过的长度，用双哈希扫描 \(s\)，把相同子串的起点放入列表。模式 \(t\) 的起点为 \(p_1&lt;\cdots&lt;p_c\) 时，答案是 \(\min_j(p_{j+k-1}-p_j+|t|)\)。总复杂度 \(O(|s|\sqrt S+S)\) 量级。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">09</span><h3><a href="https://codeforces.com/problemset/problem/506/D" target="_blank" rel="noreferrer">CF506D Mr. Kitayuta's Colorful Graph</a></h3></div>
+            <p class="exercise-statement">给定一张 \(n\) 点 \(m\) 边无向图，每条边有颜色。对每组 \((u,v)\)，询问有多少种颜色能仅沿该色边把 \(u,v\) 连通。\(n,m,q\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>按每种颜色的边数分治。边数不超过 \(B\) 的小颜色，对其每个连通块枚举点对并给答案表加一，总量 \(O(mB)\)；边数大于 \(B\) 的大颜色至多 \(m/B\) 种，各自建并查集，每个询问逐个判断连通性，总量 \(O(qm/B)\)。取 \(B\approx\sqrt m\)，复杂度 \(O((m+q)\sqrt m)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">10</span><h3><a href="https://codeforces.com/problemset/problem/348/C" target="_blank" rel="noreferrer">CF348C Subset Sums</a></h3></div>
+            <p class="exercise-statement">给定数组和 \(m\) 个下标集合 \(S_i\)。支持给某个集合覆盖的所有数组元素加 \(x\)，或询问某个集合内元素之和；所有集合大小之和不超过 \(10^5\)，且 \(n,m,q\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>按集合大小分治，大小至少 \(B\) 的大集合只有 \(O(S/B)\) 个。预处理每个大集合与所有集合的交大小。小集合操作直接枚举成员，并同步修正所有大集合的和；大集合加法只记懒标记，同时按交大小修正其他大集合。查询小集合时枚举自身并补上各大集合标记，查询大集合直接读维护值。取 \(B\approx\sqrt S\)，单次 \(O(\sqrt S)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">11</span><h3><a href="https://codeforces.com/problemset/problem/1039/D" target="_blank" rel="noreferrer">CF1039D You Are Given a Tree</a></h3></div>
+            <p class="exercise-statement">给定一棵 \(n\) 点树。对每个 \(k=1,2,\ldots,n\)，求最多能选出多少条两两点不交、且每条恰好包含 \(k\) 个点的简单路径。\(n\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>固定 \(k\) 时可用一次 \(O(n)\) 树形 DP。DFS 到 \(u\) 时，令 \(d_1,d_2\) 为儿子传回的两条最长未封口链；若 \(d_1+d_2+1\ge k\)，就在 \(u\) 处封成一条路径并清空剩余链，否则把 \(d_1+1\) 向父亲传递。长度超过 \(k\) 时截取其中恰好 \(k\) 个点即可。</p><p>记答案为 \(f(k)\)，则 \(f(k)\) 单调不增，且 \(kf(k)\le n\)。取阈值 \(B\)：对 \(k\le B\) 逐个跑 DP；对 \(k&gt;B\)，答案只有 \(0\sim n/B\) 这些取值，利用单调性二分每个值的分界点。复杂度为</p><div class="formula">\[
+              O\!\left(nB+\frac{n^2\log n}{B}\right),
+              \qquad B\asymp\sqrt{n\log n},
+            \]</div><p>即 \(O(n\sqrt{n\log n})\)。这题正好对应“前半段暴力、后半段值域很小，再二分单调函数跳变位置”。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">12</span><h3><a href="https://atcoder.jp/contests/abc230/tasks/abc230_e" target="_blank" rel="noreferrer">ABC230 E — Fraction Floor Sum</a></h3></div>
+            <p class="exercise-statement">给定正整数 \(N\)，计算 \(\sum_{i=1}^{N}\left\lfloor\frac Ni\right\rfloor\)。\(1\le N\le10^{12}\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>从 \(l=1\) 开始，令 \(v=\lfloor N/l\rfloor\)。满足 \(\lfloor N/i\rfloor=v\) 的最大右端点为 \(r=\lfloor N/v\rfloor=\lfloor N/\lfloor N/l\rfloor\rfloor\)，这一整段贡献为 \((r-l+1)v\)，随后令 \(l=r+1\)。商的不同取值只有 \(O(\sqrt N)\) 个，故总复杂度 \(O(\sqrt N)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">13</span><h3><a href="https://www.luogu.com.cn/problem/P1494" target="_blank" rel="noreferrer">P1494 [国家集训队] 小 Z 的袜子</a></h3></div>
+            <p class="exercise-statement">给定 \(n\) 只袜子的颜色。每次询问区间 \([l,r]\) 中随机取两只，颜色相同的概率，输出最简分数。\(n,m\le5\times10^4\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>普通莫队维护各颜色出现次数 \(cnt_c\) 和有序对数 \(S=\sum_c cnt_c(cnt_c-1)\)。加入颜色 \(c\) 时先给 \(S\) 加 \(2cnt_c\)，再令 \(cnt_c++\)；删除反向处理。区间长度为 \(L\) 时答案是 \(S/[L(L-1)]\)，约分即可；\(L=1\) 输出 \(0/1\)。复杂度 \(O((n+m)\sqrt n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">14</span><h3><a href="https://www.luogu.com.cn/problem/P4396" target="_blank" rel="noreferrer">P4396 [AHOI2013] 作业</a></h3></div>
+            <p class="exercise-statement">给定长度为 \(n\) 的序列。每次询问 \([l,r]\) 中值落在 \([a,b]\) 的元素个数，以及这些元素中不同值的个数。\(n,m\le10^5\)，值域不超过 \(10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>按下标对询问做莫队；当前区间内维护每个值的频次。再对值域分块，每块维护元素总数和频次非零的值数。移动端点时 \(O(1)\) 更新频次与所在值域块；回答 \([a,b]\) 时两端值域散块暴力、中间整块直接求和。总复杂度为莫队移动的 \(O((n+m)\sqrt n)\) 加上每次 \(O(\sqrt V)\) 的值域查询。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">15</span><h3><a href="https://atcoder.jp/contests/joisc2014/tasks/joisc2014_c" target="_blank" rel="noreferrer">JOISC 2014 — 歴史の研究</a></h3></div>
+            <p class="exercise-statement">给定长度为 \(n\) 的序列。对每个区间 \([l,r]\)，定义值 \(x\) 的重要度为 \(x\) 乘其出现次数，求最大重要度。\(n,q\le10^5\)，\(1\le x\le10^9\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>删除当前最大贡献的值后，新最大值难以维护，使用只增不删的回滚莫队。按左端点块、右端点升序排序；每换一个左块就清空结构，把右端点单调扩张形成固定后缀。回答某询问时临时向左加入至 \(l\)，记录答案后撤销这些临时加入；左右端点同块的询问直接暴力。加入 \(x\) 时用 \(x\cdot cnt_x\) 更新最大值，复杂度 \(O((n+q)\sqrt n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">16</span><h3><a href="https://www.luogu.com.cn/problem/P4137" target="_blank" rel="noreferrer">P4137 Rmq Problem / mex</a></h3></div>
+            <p class="exercise-statement">给定长度为 \(n\) 的非负整数序列，多次询问区间 \([l,r]\) 的 \(\operatorname{mex}\)。\(n,m\le2\times10^5\)，\(0\le a_i\le2\times10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>大于 \(n\) 的值不影响答案。按下标做普通莫队，维护 \(cnt_x\)；再把值域 \([0,n]\) 分块，记录每块当前出现了多少个不同值。回答时找到第一个“未满”的值域块，再在块内找最小的 \(cnt_x=0\)。端点移动 \(O(1)\)，一次 mex 查询 \(O(\sqrt n)\)，总复杂度 \(O((n+m)\sqrt n)\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">17</span><h3><a href="https://codeforces.com/problemset/problem/940/F" target="_blank" rel="noreferrer">CF940F Machine Learning</a></h3></div>
+            <p class="exercise-statement">维护长度为 \(n\) 的序列，支持单点赋值；区间询问中，令 \(c_x\) 为值 \(x\) 的出现次数，求正频次数集合 \(\{c_x:c_x&gt;0\}\) 的最小未出现正整数。\(n,q\le10^5\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>把修改看作时间维，询问按 \((l\text{ 块},r\text{ 块},t)\) 排序，移动左右端点与时间。维护 \(cnt_x\) 及 \(freq_j=\#\{x:cnt_x=j\}\)，增删元素或应用、撤销修改都能 \(O(1)\) 更新。若频次 \(1,2,\ldots,s\) 全出现，则区间长度至少 \(s(s+1)/2\)，故答案只有 \(O(\sqrt n)\)，可直接扫描 `freq`。块长取约 \(n^{2/3}\)，总复杂度 \(O((n+q)n^{2/3})\)。</p></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+
+          <article class="exercise">
+            <div class="exercise-head"><span class="exercise-no">18</span><h3><a href="https://www.luogu.com.cn/problem/P4887" target="_blank" rel="noreferrer">P4887 莫队二次离线</a></h3></div>
+            <p class="exercise-statement">给定长度为 \(n\) 的序列 \(a_i&lt;2^{14}\)。每次询问区间内有多少对 \(i&lt;j\) 满足 \(\operatorname{popcount}(a_i\oplus a_j)=k\)。\(n,m\le10^5\)，\(0\le k&lt;2^{14}\)。</p>
+            <!-- SOLUTION:START -->
+            <details class="toggle solution-toggle"><summary>Solution</summary><div class="toggle-body"><p>若 \(k&gt;14\)，所有答案显然为零。否则先列出所有 popcount 为 \(k\) 的 14 位掩码。普通莫队每移动一个端点都要枚举这些掩码，代价过大；把新增位置 \(x\) 对区间的贡献写成前缀函数差 \(F(x,r)-F(x,l-1)\)。第一遍只按莫队顺序记录带正负号的前缀事件；第二遍从左到右扫描序列，插入 \(a_t\) 时枚举掩码并更新所有兼容值的计数，使每个事件 \(O(1)\) 取值。再按莫队顺序累加相邻询问的答案差，复杂度</p><div class="formula">\[
+              O\!\left(n\binom{14}{k}+(n+m)\sqrt n\right).
+            \]</div></div></details>
+            <!-- SOLUTION:END -->
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <span>XCPC 专题课件 · 分块</span>
+        <span>序列分块 / 根号分治 / 数论分块 / 莫队</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const body = document.body;
+    const details = [...document.querySelectorAll('details.toggle')];
+    const toggleAll = document.getElementById('toggleAll');
+    const themeBtn = document.getElementById('themeBtn');
+    const sidebar = document.getElementById('sidebar');
+    const menuBtn = document.getElementById('menuBtn');
+    const sections = [...document.querySelectorAll('main section[id]')];
+    const tocLinks = [...document.querySelectorAll('#toc a')];
+
+    toggleAll.addEventListener('click', () => {
+      const shouldOpen = details.some(d => !d.open);
+      details.forEach(d => d.open = shouldOpen);
+      toggleAll.textContent = shouldOpen ? '收起全部' : '展开全部';
+    });
+
+    const savedTheme = localStorage.getItem('block-lecture-theme');
+    if (savedTheme === 'dark') body.classList.add('dark');
+    themeBtn.textContent = body.classList.contains('dark') ? '浅色' : '深色';
+    themeBtn.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      const dark = body.classList.contains('dark');
+      themeBtn.textContent = dark ? '浅色' : '深色';
+      localStorage.setItem('block-lecture-theme', dark ? 'dark' : 'light');
+    });
+
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    tocLinks.forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+
+    document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+      const code = btn.closest('.codebox').querySelector('code').innerText;
+      await navigator.clipboard.writeText(code);
+      const old = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(() => btn.textContent = old, 1100);
+    }));
+
+    function updateScroll() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.getElementById('progressBar').style.width = `${max > 0 ? scrollY / max * 100 : 0}%`;
+      let current = sections[0]?.id;
+      for (const s of sections) if (s.getBoundingClientRect().top <= 130) current = s.id;
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${current}`));
+    }
+    addEventListener('scroll', updateScroll, { passive: true });
+    addEventListener('resize', updateScroll);
+    updateScroll();
+
+    addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (!['j', 'k', 'J', 'K'].includes(e.key)) return;
+      const y = scrollY + 140;
+      const tops = sections.map(s => s.offsetTop);
+      let idx = tops.findIndex(t => t > y);
+      if (e.key.toLowerCase() === 'k') {
+        idx = tops.filter(t => t < y).length - 1;
+        idx = Math.max(0, idx - 1);
+      } else if (idx < 0) idx = tops.length - 1;
+      sections[Math.max(0, idx)]?.scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
